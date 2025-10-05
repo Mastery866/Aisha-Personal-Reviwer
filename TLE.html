@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Technology and Livelihood Education Reviewer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --primary:#2563eb;
+      --accent:#06b6d4;
+      --good:#16a34a;
+      --bad:#ef4444;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,#eef2ff 0%, #f8fafc 100%);
+      color:#0f172a;
+      padding:28px;
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.08);
+      overflow:hidden;
+    }
+
+    /* ===== Subject Selector (with label) ===== */
+    .subject-bar {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      padding:18px 20px;
+      background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+      border-bottom:1px solid #eef2ff;
+      flex-wrap:wrap;
+    }
+    .subject-label {
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.6px;
+      padding:6px 12px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(37,99,235,0.06), rgba(6,182,212,0.03));
+      border:1px solid rgba(37,99,235,0.06);
+      box-shadow:0 2px 8px rgba(37,99,235,0.04);
+    }
+    .subject-buttons{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center }
+
+    .subject-btn {
+      background:linear-gradient(90deg, var(--primary), var(--accent));
+      color:#fff;
+      padding:10px 20px;
+      border:none;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 3px 10px rgba(37,99,235,0.25);
+      transition:all .25s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .subject-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 18px rgba(37,99,235,0.22);
+      opacity:0.98;
+    }
+    .subject-btn:active { transform:scale(0.98) }
+
+    header{
+      padding:22px 28px;
+      border-bottom:1px solid #eef2ff;
+      background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+    }
+    header h1{margin:0;font-size:20px}
+    header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .progress {
+      height:10px;
+      background:#eef2ff;
+      border-radius:999px;
+      margin-top:14px;
+      overflow:hidden;
+    }
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0%;}
+    main{padding:28px}
+    .q-card{ display:flex; flex-direction:column; gap:14px; }
+    .q-head{ display:flex; justify-content:space-between; align-items:center; }
+    .q-num{font-weight:600;color:#0f172a}
+    .q-text{font-size:18px;font-weight:600}
+    .options{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+    .option{
+      background:#f1f5f9;
+      border-radius:10px;
+      padding:12px 14px;
+      cursor:pointer;
+      user-select:none;
+      border:1px solid transparent;
+      transition:transform .06s, background .12s, border-color .12s;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .option:hover{transform:translateY(-2px)}
+    .option input{display:none}
+    .opt-letter{
+      min-width:34px;height:34px;border-radius:8px;
+      background:#e6eefc;color:var(--primary);
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      border:1px solid rgba(37,99,235,0.08);
+    }
+    .opt-text{flex:1}
+    .option.correct{
+      background:linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06));
+      border-color: rgba(16,185,129,0.18);
+      box-shadow:0 4px 12px rgba(16,185,129,0.06);
+    }
+    .option.incorrect{
+      background:linear-gradient(90deg, rgba(239,68,68,0.08), rgba(239,68,68,0.03));
+      border-color: rgba(239,68,68,0.14);
+      box-shadow:0 4px 12px rgba(239,68,68,0.04);
+    }
+    .explanation{font-size:13px;color:var(--muted);margin-top:6px}
+    .controls{ display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px; }
+    .controls .left{display:flex;gap:8px;align-items:center}
+    button{ background:var(--primary);border:0;color:white;padding:10px 16px;border-radius:10px;font-weight:600; cursor:pointer; }
+    button.secondary{ background:transparent;border:1px solid #e6eefc;color:var(--primary); }
+    .scorecard{ padding:24px;border-top:1px solid #eef2ff;background:linear-gradient(180deg,#fff,#fbfdff); display:none;flex-direction:column;gap:12px;align-items:center; }
+    .scorecard h2{margin:0}
+    .score-summary{font-size:18px}
+    .review-list{width:100%;max-height:280px;overflow:auto;padding:10px;border-radius:10px;background:#fbfdff}
+    .review-item{padding:10px;border-bottom:1px dashed #eef2ff}
+    .correct-badge{color:var(--good);font-weight:700}
+    .incorrect-badge{color:var(--bad);font-weight:700}
+    footer{padding:18px;border-top:1px solid #eef2ff;background:#fff;display:flex;justify-content:center;gap:12px}
+    @media (max-width:620px){
+      .q-text{font-size:16px}
+      header h1{font-size:18px}
+      .subject-btn{padding:8px 14px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Literature Quiz">
+
+    <!-- Subject Selector with label -->
+    <nav class="subject-bar" role="navigation" aria-label="Subject selector">
+      <div class="subject-label">Subject available</div>
+      <div class="subject-buttons">
+        <a href="English.html" class="subject-btn" aria-label="Open English subject">English</a>
+        <a href="AralinPanlipunan.html" class="subject-btn" aria-label="Open Aralin Panlipunan subject">Aralin Panlipunan</a>
+        <a href="TLE.html" class="subject-btn" aria-label="Open Technology and Livelihood Education subject">TLE</a>
+      </div>
+    </nav>
+    </nav>
+
+    <header>
+      <h1>Technology and Livelihood Education — Full Reviewer</h1>
+      <p>One question at a time • Select an answer to reveal immediate feedback • Final score at the end</p>
+      <div class="progress" aria-hidden="true"><span id="progressbar"></span></div>
+    </header>
+
+    <main>
+      <div id="quiz-area" class="q-card" aria-live="polite"></div>
+
+      <div class="controls">
+        <div class="left">
+          <button id="prevBtn" class="secondary" onclick="prevQuestion()" aria-label="Previous question">◀ Previous</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <div id="qcount" style="align-self:center;color:var(--muted)">Question <span id="currentNum">0</span> / <span id="totalNum">0</span></div>
+          <button id="nextBtn" onclick="nextQuestion()" aria-label="Next question">Next ▶</button>
+        </div>
+      </div>
+
+      <div id="scorecard" class="scorecard" role="region" aria-live="polite">
+        <h2>Quiz Completed</h2>
+        <div class="score-summary" id="scoreSummary"></div>
+        <div class="review-list" id="reviewList"></div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="restartQuiz()">Restart Quiz</button>
+          <button class="secondary" onclick="downloadResults()">Download Results</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <small style="color:var(--muted)">Created for classroom review • Instant feedback • Good luck!</small>
+    </footer>
+  </div>
+
+<script>
+/* ========== FULL QUESTION SET ========== 
+   This array contains all questions (from your reviewer) grouped and labeled.
+   Each item: { id, section, question, options:[], correct: index, type:'mcq' } 
+   'type' can be 'mcq' (multi-option) - includes 2-option Linear/Non-linear
+*/
+const questions = [
+// 🅰️ Cereal and Starch Basics
+  { id: 1, section: "Cereal and Starch Basics", question: "What is a cereal?", options: ["A fruit used for juice", "A grass cultivated for its edible grain", "A root crop used for starch", "A plant used for medicine"], correct: 1, type: "mcq" },
+  { id: 2, section: "Cereal and Starch Basics", question: "Which of the following is NOT a cereal?", options: ["Rice", "Wheat", "Potato", "Barley"], correct: 2, type: "mcq" },
+  { id: 3, section: "Cereal and Starch Basics", question: "Why are cereals considered staple foods?", options: ["Because they are the world’s largest crops and main sources of energy", "Because they are used only for snacks", "Because they are sweet", "Because they are rarely eaten"], correct: 0, type: "mcq" },
+  { id: 4, section: "Cereal and Starch Basics", question: "Where is starch found?", options: ["Only in grains", "In all forms of leafy green plants, fruits, roots, and tubers", "Only in rice and corn", "Only in animal fat"], correct: 1, type: "mcq" },
+  { id: 5, section: "Cereal and Starch Basics", question: "What is starch?", options: ["A large reserve of carbohydrate stored in plants", "A type of vitamin", "A form of mineral", "A kind of protein"], correct: 0, type: "mcq" },
+  { id: 6, section: "Cereal and Starch Basics", question: "Which of the following is NOT a starchy food?", options: ["Rice", "Apple", "Bread", "Potato"], correct: 1, type: "mcq" },
+
+  // 🅱️ Sources and Classification of Starch
+  { id: 7, section: "Sources and Classification of Starch", question: "Which is NOT a common source of manufactured food starch?", options: ["Corn starch", "Potato starch", "Sugar starch", "Cassava starch"], correct: 2, type: "mcq" },
+  { id: 8, section: "Sources and Classification of Starch", question: "How many classifications of starch are there?", options: ["2", "3", "4", "5"], correct: 1, type: "mcq" },
+  { id: 9, section: "Sources and Classification of Starch", question: "What is Native or Natural Starch?", options: ["Starch as originally derived from its plant source", "Starch obtained through heat", "Starch mixed with chemicals", "Starch purified using alcohol"], correct: 0, type: "mcq" },
+  { id: 10, section: "Sources and Classification of Starch", question: "What is Modified Starch?", options: ["Starch that is eaten raw", "Starch that underwent chemical treatment", "Starch from animal fat", "Starch used only in bread"], correct: 1, type: "mcq" },
+  { id: 11, section: "Sources and Classification of Starch", question: "What is Purified Starch?", options: ["Starch mixed with fiber and oil", "Starch separated from fiber, oil, and protein", "Starch with added color", "Starch from rice only"], correct: 1, type: "mcq" },
+  { id: 12, section: "Sources and Classification of Starch", question: "Which of the following products may contain Modified Starch?", options: ["Milk", "Water", "Canned soups and cheese sauces", "Juice"], correct: 2, type: "mcq" },
+
+  // 🅲 Anatomy of Whole Grain
+  { id: 13, section: "Anatomy of Whole Grain", question: "Which of the following is NOT a part of a whole grain?", options: ["Bran", "Stem", "Germ", "Endosperm"], correct: 1, type: "mcq" },
+  { id: 14, section: "Anatomy of Whole Grain", question: "What is the outer layer of the seed that contains most of the fiber?", options: ["Bran", "Germ", "Endosperm", "Husk"], correct: 0, type: "mcq" },
+  { id: 15, section: "Anatomy of Whole Grain", question: "Which part of the seed provides energy and contains starch?", options: ["Germ", "Endosperm", "Bran", "Leaf"], correct: 1, type: "mcq" },
+  { id: 16, section: "Anatomy of Whole Grain", question: "Which part of the seed grows into a new plant?", options: ["Endosperm", "Germ", "Husk", "Root"], correct: 1, type: "mcq" },
+
+  // 🅳 Starch Properties and Reactions
+  { id: 17, section: "Starch Properties and Reactions", question: "What is Gelatinization?", options: ["The process of heating starch and water causing granules to swell", "The cooling of starch", "The process of drying starch", "The burning of starch"], correct: 0, type: "mcq" },
+  { id: 18, section: "Starch Properties and Reactions", question: "What does Viscosity refer to?", options: ["The thickness or resistance of a mixture to flow", "The color of the starch", "The amount of sugar", "The smell of starch"], correct: 0, type: "mcq" },
+  { id: 19, section: "Starch Properties and Reactions", question: "What is Retrogradation?", options: ["The reformation of starch molecules after gelatinization", "The melting of starch", "The burning of starch", "The drying of water"], correct: 0, type: "mcq" },
+  { id: 20, section: "Starch Properties and Reactions", question: "What happens during Syneresis?", options: ["Water is absorbed by the starch", "Water is released from the starch gel", "Starch becomes thicker", "The mixture expands"], correct: 1, type: "mcq" },
+  { id: 21, section: "Starch Properties and Reactions", question: "What is Dextrinization?", options: ["The breakdown of starch into simpler, digestible forms during heating", "The thickening of starch", "The freezing of starch", "The hardening of starch"], correct: 0, type: "mcq" },
+
+  // 🅴 Common Problems in Starch Cookery
+  { id: 22, section: "Common Problems in Starch Cookery", question: "Which of the following is NOT a common problem in starch cookery?", options: ["Thinning of gel", "Weak gel", "Skin formation", "Over seasoning"], correct: 3, type: "mcq" },
+  { id: 23, section: "Common Problems in Starch Cookery", question: "What causes Thinning of Gel?", options: ["Use of acid ingredients like lemon or vinegar", "Overheating", "Too little starch", "Mixing too fast"], correct: 0, type: "mcq" },
+  { id: 24, section: "Common Problems in Starch Cookery", question: "What causes Weak Gel?", options: ["Too little water", "Too much liquid compared to starch", "Lack of heat", "Old starch"], correct: 1, type: "mcq" },
+  { id: 25, section: "Common Problems in Starch Cookery", question: "What causes Skin Formation?", options: ["Too much sugar", "Loss of water near the surface of the mixture", "Too much salt", "Rapid stirring"], correct: 1, type: "mcq" },
+  { id: 26, section: "Common Problems in Starch Cookery", question: "How can Scorching be prevented?", options: ["By controlling temperature and stirring constantly", "By adding more starch", "By not stirring", "By cooling the mixture"], correct: 0, type: "mcq" },
+  { id: 27, section: "Common Problems in Starch Cookery", question: "What causes Raw Starch Flavor?", options: ["Ungelatinized starch granules that haven’t absorbed water", "Too much sugar", "Overheating", "Too little starch"], correct: 0, type: "mcq" },
+
+  // 🅵 Functions of Starch and Application in Filipino Dishes
+  { id: 28, section: "Functions of Starch and Application in Filipino Dishes", question: "Which is NOT a function of starch?", options: ["Thickening", "Binding", "Frying", "Coating"], correct: 2, type: "mcq" },
+  { id: 29, section: "Functions of Starch and Application in Filipino Dishes", question: "What is the function of starch in sauces and soups?", options: ["Thickening", "Gelling", "Binding", "Coating"], correct: 0, type: "mcq" },
+  { id: 30, section: "Functions of Starch and Application in Filipino Dishes", question: "What is the function of starch in puddings and kakanin?", options: ["Coating", "Gelling", "Binding", "Frying"], correct: 1, type: "mcq" },
+  { id: 31, section: "Functions of Starch and Application in Filipino Dishes", question: "What is the function of starch in meat loaves?", options: ["Binding", "Coating", "Gelling", "Thickening"], correct: 0, type: "mcq" },
+  { id: 32, section: "Functions of Starch and Application in Filipino Dishes", question: "What is the function of starch in breads and pastries?", options: ["Coating", "Binding", "Diluent", "Gelling"], correct: 0, type: "mcq" },
+  { id: 33, section: "Functions of Starch and Application in Filipino Dishes", question: "What is the function of starch in medicines?", options: ["Diluent", "Binding", "Thickening", "Coating"], correct: 0, type: "mcq" }
+];
+
+/* runtime state */
+let currentIndex = 0;
+let userAnswers = new Array(questions.length).fill(null);
+const total = questions.length;
+document.getElementById('totalNum').innerText = total;
+
+/* build UI for first question */
+function renderQuestion() {
+  const q = questions[currentIndex];
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+
+  // header
+  const qHead = document.createElement('div');
+  qHead.className = 'q-head';
+  qHead.innerHTML = `<div class="q-num">Section: <strong>${q.section}</strong></div><div style="color:var(--muted)">${currentIndex+1} of ${total}</div>`;
+  area.appendChild(qHead);
+
+  // question text
+  const qText = document.createElement('div');
+  qText.className = 'q-text';
+  qText.textContent = q.question;
+  area.appendChild(qText);
+
+  // options
+  const opts = document.createElement('div');
+  opts.className = 'options';
+  const letters = ['A','B','C','D','E','F'];
+  q.options.forEach((opt, idx) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    label.setAttribute('data-idx', idx);
+    label.innerHTML = `<div class="opt-letter">${letters[idx] || ''}</div><div class="opt-text">${opt}</div>`;
+    label.addEventListener('click', () => selectOption(idx, label));
+    opts.appendChild(label);
+  });
+  area.appendChild(opts);
+
+  // explanation placeholder
+  const expl = document.createElement('div'); expl.className = 'explanation'; expl.id = 'explanation';
+  area.appendChild(expl);
+
+  // update controls
+  document.getElementById('currentNum').innerText = currentIndex + 1;
+  updateProgress();
+  // enable/disable prev button
+  document.getElementById('prevBtn').disabled = (currentIndex === 0);
+  document.getElementById('prevBtn').style.opacity = (currentIndex===0?0.5:1);
+  // update next button text
+  document.getElementById('nextBtn').innerText = currentIndex === total-1 ? 'Finish' : 'Next ▶';
+
+  // if already answered, show selected & mark
+  const prev = userAnswers[currentIndex];
+  if(prev !== null){
+    const labels = opts.querySelectorAll('.option');
+    labels.forEach((l, i) => {
+      l.style.pointerEvents = 'none';
+      if(i === questions[currentIndex].correct) l.classList.add('correct');
+      if(i === prev && prev !== questions[currentIndex].correct) l.classList.add('incorrect');
+    });
+    showExplanation();
+  }
+}
+
+/* handle option selection */
+function selectOption(idx, label) {
+  const q = questions[currentIndex];
+  const optsDiv = document.querySelectorAll('.options .option');
+  // disable all
+  optsDiv.forEach(o => o.style.pointerEvents = 'none');
+
+  // mark chosen
+  if (idx === q.correct) {
+    label.classList.add('correct');
+  } else {
+    label.classList.add('incorrect');
+    // highlight correct also
+    const correctLabel = Array.from(optsDiv).find(l => parseInt(l.dataset.idx) === q.correct);
+    if (correctLabel) correctLabel.classList.add('correct');
+  }
+  userAnswers[currentIndex] = idx;
+  showExplanation();
+}
+
+/* optional explanation text - we display a short confirmation text */
+function showExplanation() {
+  const q = questions[currentIndex];
+  const expl = document.getElementById('explanation');
+  const chosen = userAnswers[currentIndex];
+  if(chosen === null){ expl.textContent = ''; return; }
+  if(chosen === q.correct){
+    expl.innerHTML = `<span style="color:var(--good);font-weight:700">Correct.</span> You selected the right answer.`;
+  } else {
+    expl.innerHTML = `<span style="color:var(--bad);font-weight:700">Incorrect.</span> The correct answer is: <strong>${q.options[q.correct]}</strong>.`;
+  }
+}
+
+/* navigation */
+function nextQuestion(){
+  // if last and answered -> finish
+  if(currentIndex === total - 1){
+    // if not answered yet, allow finish but mark unanswered as null
+    finishQuiz();
+    return;
+  }
+  currentIndex++;
+  renderQuestion();
+}
+
+function prevQuestion(){
+  if(currentIndex === 0) return;
+  currentIndex--;
+  renderQuestion();
+}
+
+function updateProgress(){
+  const pct = Math.round((currentIndex / (total)) * 100);
+  document.getElementById('progressbar').style.width = (pct + 1) + '%';
+}
+
+/* finish quiz */
+function finishQuiz(){
+  // compute score
+  let score = 0;
+  questions.forEach((q, i) => {
+    if(userAnswers[i] === q.correct) score++;
+  });
+  // show scorecard
+  document.getElementById('scoreSummary').innerHTML = `You scored <strong>${score}</strong> out of <strong>${total}</strong> (${Math.round((score/total)*100)}%).`;
+  // build review list
+  const review = document.getElementById('reviewList');
+  review.innerHTML = '';
+  questions.forEach((q,i) => {
+    const div = document.createElement('div'); div.className = 'review-item';
+    const user = userAnswers[i];
+    const correct = q.correct;
+    const section = `<div style="font-size:13px;color:var(--muted)">${q.section} — Q${i+1}</div>`;
+    const qhtml = `<div style="font-weight:600;margin-top:6px">${q.question}</div>`;
+    const ansText = user === null ? `<div style="margin-top:6px;color:var(--muted)">You did not answer this question. Correct answer: <strong>${q.options[correct]}</strong></div>` :
+      user === correct ? `<div style="margin-top:6px;color:var(--good)"><span class="correct-badge">Correct</span> — You answered: <strong>${q.options[user]}</strong></div>` :
+      `<div style="margin-top:6px;color:var(--bad)"><span class="incorrect-badge">Incorrect</span> — Your answer: <strong>${q.options[user]}</strong>. Correct: <strong>${q.options[correct]}</strong></div>`;
+    div.innerHTML = section + qhtml + ansText;
+    review.appendChild(div);
+  });
+
+  document.getElementById('scorecard').style.display = 'flex';
+  // scroll to scorecard
+  setTimeout(()=> document.getElementById('scorecard').scrollIntoView({behavior:'smooth'}), 150);
+}
+
+/* restart */
+function restartQuiz(){
+  currentIndex = 0;
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('scorecard').style.display = 'none';
+  renderQuestion();
+}
+
+/* download results as text file */
+function downloadResults(){
+  let text = `Literature Quiz Results\n\n`;
+  questions.forEach((q,i) => {
+    const ua = userAnswers[i] === null ? 'No answer' : q.options[userAnswers[i]];
+    const correct = q.options[q.correct];
+    text += `${i+1}. ${q.question}\nYour answer: ${ua}\nCorrect: ${correct}\n\n`;
+  });
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'literature_quiz_results.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* init */
+renderQuestion();
+</script>
+</body>
+</html>

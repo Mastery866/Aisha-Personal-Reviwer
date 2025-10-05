@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Araling Panlipunan Reviewer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --primary:#2563eb;
+      --accent:#06b6d4;
+      --good:#16a34a;
+      --bad:#ef4444;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,#eef2ff 0%, #f8fafc 100%);
+      color:#0f172a;
+      padding:28px;
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.08);
+      overflow:hidden;
+    }
+
+    /* ===== Subject Selector (with label) ===== */
+    .subject-bar {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      padding:18px 20px;
+      background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+      border-bottom:1px solid #eef2ff;
+      flex-wrap:wrap;
+    }
+    .subject-label {
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.6px;
+      padding:6px 12px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(37,99,235,0.06), rgba(6,182,212,0.03));
+      border:1px solid rgba(37,99,235,0.06);
+      box-shadow:0 2px 8px rgba(37,99,235,0.04);
+    }
+    .subject-buttons{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center }
+
+    .subject-btn {
+      background:linear-gradient(90deg, var(--primary), var(--accent));
+      color:#fff;
+      padding:10px 20px;
+      border:none;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 3px 10px rgba(37,99,235,0.25);
+      transition:all .25s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .subject-btn:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 18px rgba(37,99,235,0.22);
+      opacity:0.98;
+    }
+    .subject-btn:active { transform:scale(0.98) }
+
+    header{
+      padding:22px 28px;
+      border-bottom:1px solid #eef2ff;
+      background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+    }
+    header h1{margin:0;font-size:20px}
+    header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .progress {
+      height:10px;
+      background:#eef2ff;
+      border-radius:999px;
+      margin-top:14px;
+      overflow:hidden;
+    }
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0%;}
+    main{padding:28px}
+    .q-card{ display:flex; flex-direction:column; gap:14px; }
+    .q-head{ display:flex; justify-content:space-between; align-items:center; }
+    .q-num{font-weight:600;color:#0f172a}
+    .q-text{font-size:18px;font-weight:600}
+    .options{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+    .option{
+      background:#f1f5f9;
+      border-radius:10px;
+      padding:12px 14px;
+      cursor:pointer;
+      user-select:none;
+      border:1px solid transparent;
+      transition:transform .06s, background .12s, border-color .12s;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .option:hover{transform:translateY(-2px)}
+    .option input{display:none}
+    .opt-letter{
+      min-width:34px;height:34px;border-radius:8px;
+      background:#e6eefc;color:var(--primary);
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      border:1px solid rgba(37,99,235,0.08);
+    }
+    .opt-text{flex:1}
+    .option.correct{
+      background:linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06));
+      border-color: rgba(16,185,129,0.18);
+      box-shadow:0 4px 12px rgba(16,185,129,0.06);
+    }
+    .option.incorrect{
+      background:linear-gradient(90deg, rgba(239,68,68,0.08), rgba(239,68,68,0.03));
+      border-color: rgba(239,68,68,0.14);
+      box-shadow:0 4px 12px rgba(239,68,68,0.04);
+    }
+    .explanation{font-size:13px;color:var(--muted);margin-top:6px}
+    .controls{ display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:12px; }
+    .controls .left{display:flex;gap:8px;align-items:center}
+    button{ background:var(--primary);border:0;color:white;padding:10px 16px;border-radius:10px;font-weight:600; cursor:pointer; }
+    button.secondary{ background:transparent;border:1px solid #e6eefc;color:var(--primary); }
+    .scorecard{ padding:24px;border-top:1px solid #eef2ff;background:linear-gradient(180deg,#fff,#fbfdff); display:none;flex-direction:column;gap:12px;align-items:center; }
+    .scorecard h2{margin:0}
+    .score-summary{font-size:18px}
+    .review-list{width:100%;max-height:280px;overflow:auto;padding:10px;border-radius:10px;background:#fbfdff}
+    .review-item{padding:10px;border-bottom:1px dashed #eef2ff}
+    .correct-badge{color:var(--good);font-weight:700}
+    .incorrect-badge{color:var(--bad);font-weight:700}
+    footer{padding:18px;border-top:1px solid #eef2ff;background:#fff;display:flex;justify-content:center;gap:12px}
+    @media (max-width:620px){
+      .q-text{font-size:16px}
+      header h1{font-size:18px}
+      .subject-btn{padding:8px 14px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Literature Quiz">
+
+    <!-- Subject Selector with label -->
+    <nav class="subject-bar" role="navigation" aria-label="Subject selector">
+      <div class="subject-label">Subject available</div>
+      <div class="subject-buttons">
+        <a href="English.html" class="subject-btn" aria-label="Open English subject">English</a>
+        <a href="AralinPanlipunan.html" class="subject-btn" aria-label="Open Aralin Panlipunan subject">Aralin Panlipunan</a>
+        <a href="TLE.html" class="subject-btn" aria-label="Open Technology and Livelihood Education subject">TLE</a>
+      </div>
+    </nav>
+
+    <header>
+      <h1>Araling Panlipunan — Full Reviewer</h1>
+      <p>One question at a time • Select an answer to reveal immediate feedback • Final score at the end</p>
+      <div class="progress" aria-hidden="true"><span id="progressbar"></span></div>
+    </header>
+
+    <main>
+      <div id="quiz-area" class="q-card" aria-live="polite"></div>
+
+      <div class="controls">
+        <div class="left">
+          <button id="prevBtn" class="secondary" onclick="prevQuestion()" aria-label="Previous question">◀ Previous</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <div id="qcount" style="align-self:center;color:var(--muted)">Question <span id="currentNum">0</span> / <span id="totalNum">0</span></div>
+          <button id="nextBtn" onclick="nextQuestion()" aria-label="Next question">Next ▶</button>
+        </div>
+      </div>
+
+      <div id="scorecard" class="scorecard" role="region" aria-live="polite">
+        <h2>Quiz Completed</h2>
+        <div class="score-summary" id="scoreSummary"></div>
+        <div class="review-list" id="reviewList"></div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="restartQuiz()">Restart Quiz</button>
+          <button class="secondary" onclick="downloadResults()">Download Results</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <small style="color:var(--muted)">Created for classroom review • Instant feedback • Good luck!</small>
+    </footer>
+  </div>
+
+<script>
+/* ========== FULL QUESTION SET ========== 
+   This array contains all questions (from your reviewer) grouped and labeled.
+   Each item: { id, section, question, options:[], correct: index, type:'mcq' } 
+   'type' can be 'mcq' (multi-option) - includes 2-option Linear/Non-linear
+*/
+const questions = [
+  // 🧠 Reviewer: Ang Produksyon at Mga Salik ng Produksyon
+  { id: 1, section: "Panimula - Produksyon", question: "Ano ang tawag sa proseso ng paghahanda ng mga produkto bago ito ipagbili sa pamilihan?", options: ["Konsumo", "Produksyon", "Distribusyon", "Kapital"], correct: 1, type: "mcq" },
+  { id: 2, section: "Panimula - Produksyon", question: "Ano ang tawag sa mga produktong ginagamit sa araw-araw na pamumuhay?", options: ["Kapital", "Produkto", "Serbisyo", "Kalakal"], correct: 1, type: "mcq" },
+
+  { id: 3, section: "Kahulugan ng Produksyon", question: "Ano ang tinutukoy sa proseso ng pagpapalit-anyo ng mga input upang makalikha ng output?", options: ["Kapital", "Produksyon", "Konsumo", "Entrepreneurship"], correct: 1, type: "mcq" },
+  { id: 4, section: "Kahulugan ng Produksyon", question: "Alin sa mga sumusunod ang bahagi ng IPO model?", options: ["Input–Process–Output", "Inflow–Progress–Outcome", "Insert–Proceed–Operate", "Integrate–Produce–Output"], correct: 0, type: "mcq" },
+  { id: 5, section: "Kahulugan ng Produksyon", question: "Ano ang tawag sa mga hilaw na materyales na pinagsasama upang makagawa ng produkto?", options: ["Output", "Process", "Input", "Kapital"], correct: 2, type: "mcq" },
+
+  { id: 6, section: "Uri ng Input", question: "Alin sa mga sumusunod ang tangible input?", options: ["Ideya", "Kakayahan ng tao", "Lupa", "Estratehiya"], correct: 2, type: "mcq" },
+  { id: 7, section: "Uri ng Input", question: "Alin sa mga sumusunod ang intangible input?", options: ["Makinarya", "Likas na yaman", "Kapital", "Kaalaman"], correct: 3, type: "mcq" },
+
+  { id: 8, section: "Output", question: "Kapag ang produkto ay ipinagbibili na sa pamilihan, ano ang tawag dito?", options: ["Produkto", "Commodity", "Kalakal", "Kapital"], correct: 1, type: "mcq" },
+
+  { id: 9, section: "Uri ng Produkto ayon sa Paggamit", question: "Ano ang tawag sa produktong direktang ginagamit ng mamimili?", options: ["Derived Product", "End Product", "Raw Material", "Capital Goods"], correct: 1, type: "mcq" },
+  { id: 10, section: "Uri ng Produkto ayon sa Paggamit", question: "Ang makina na ginagamit sa paggawa ng bagong produkto ay halimbawa ng?", options: ["End Product", "Tangible Input", "Product with Derived Use", "Service"], correct: 2, type: "mcq" },
+
+  { id: 11, section: "Uri ng Produkto ayon sa Anyo", question: "Alin sa mga sumusunod ang halimbawa ng goods?", options: ["Payo ng doktor", "Lupa", "Serbisyo ng guro", "Makinarya"], correct: 3, type: "mcq" },
+  { id: 12, section: "Uri ng Produkto ayon sa Anyo", question: "Alin sa mga sumusunod ang halimbawa ng services?", options: ["Damit", "Kompyuter", "Pagpapayo ng abogado", "Kotse"], correct: 2, type: "mcq" },
+
+  { id: 13, section: "Mga Salik ng Produksyon", question: "Ano ang salik ng produksyon na nagmumula sa likas na yaman?", options: ["Kapital", "Lupa", "Manggagawa", "Entreprenyur"], correct: 1, type: "mcq" },
+  { id: 14, section: "Mga Salik ng Produksyon", question: "Alin sa mga sumusunod ang hindi maaaring ilipat sa ibang lugar?", options: ["Kapital", "Lupa", "Makinarya", "Serbisyo"], correct: 1, type: "mcq" },
+  { id: 15, section: "Mga Salik ng Produksyon", question: "Anong uri ng lupa ang ginagamit sa pagsasaka at pangingisda?", options: ["Residensyal", "Komersyal", "Agrikultural", "Industriyal"], correct: 2, type: "mcq" },
+  { id: 16, section: "Mga Salik ng Produksyon", question: "Anong uri ng lupa ang ginagamit ng mga pabrika o pagawaan?", options: ["Komersyal", "Industriyal", "Residensyal", "Agrikultural"], correct: 1, type: "mcq" },
+
+  { id: 17, section: "Kapital", question: "Ano ang tawag sa mga bagay na ginagamit upang maproseso ang likas na yaman?", options: ["Kapital", "Lupa", "Manggagawa", "Output"], correct: 0, type: "mcq" },
+  { id: 18, section: "Kapital", question: "Alin ang tumutukoy sa physical capital?", options: ["Kakayahan ng tao", "Makinarya", "Kaalaman", "Edukasyon"], correct: 1, type: "mcq" },
+  { id: 19, section: "Kapital", question: "Ano ang tawag sa kaalaman at kakayahan ng tao bilang kapital?", options: ["Physical Capital", "Tangible Capital", "Human Capital", "Input Capital"], correct: 2, type: "mcq" },
+
+  { id: 20, section: "Manggagawa", question: "Sino ang gumagawa o nagpoproseso ng mga pinagkukunang-yaman?", options: ["Kapitalista", "Manggagawa", "Entreprenyur", "Konsumer"], correct: 1, type: "mcq" },
+  { id: 21, section: "Manggagawa", question: "Ano ang tawag sa mga hanapbuhay na gumagamit ng mental na kakayahan?", options: ["Blue-Collar Jobs", "Labor Jobs", "White-Collar Jobs", "Skilled Jobs"], correct: 2, type: "mcq" },
+  { id: 22, section: "Manggagawa", question: "Ano naman ang tawag sa mga hanapbuhay na gumagamit ng pisikal na kakayahan?", options: ["Blue-Collar Jobs", "White-Collar Jobs", "Industrial Jobs", "Office Jobs"], correct: 0, type: "mcq" },
+
+  { id: 23, section: "Entreprenyur", question: "Sino ang nagtatayo ng bahay-kalakal kung saan nagaganap ang produksyon?", options: ["Kapitalista", "Manggagawa", "Entreprenyur", "Mamimili"], correct: 2, type: "mcq" },
+
+  { id: 24, section: "Kahalagahan ng Salik ng Produksyon", question: "Bakit mahalaga ang mga salik ng produksyon?", options: ["Para sa libangan", "Para sa tuloy-tuloy na daloy ng produkto at serbisyo", "Para sa pag-angat ng presyo", "Para sa pagbawas ng trabaho"], correct: 1, type: "mcq" },
+
+  { id: 25, section: "Mga Uri ng Pamilihan", question: "Saan makukuha ang mga produkto at serbisyo mula sa bahay-kalakal?", options: ["Resource Market", "Product Market", "Stock Market", "Business Market"], correct: 1, type: "mcq" },
+  { id: 26, section: "Mga Uri ng Pamilihan", question: "Saan naman makukuha ng bahay-kalakal ang mga salik ng produksyon?", options: ["Resource Market", "Product Market", "Output Market", "Consumer Market"], correct: 0, type: "mcq" },
+
+  { id: 27, section: "Anyo ng Organisasyon ng Negosyo", question: "Anong uri ng negosyo ang may iisang may-ari lamang?", options: ["Partnership", "Kooperatiba", "Sole Proprietorship", "Korporasyon"], correct: 2, type: "mcq" },
+  { id: 28, section: "Anyo ng Organisasyon ng Negosyo", question: "Anong uri ng negosyo ang pagmamay-ari ng dalawa o higit pang tao?", options: ["Partnership", "Kooperatiba", "Sole Proprietorship", "Korporasyon"], correct: 0, type: "mcq" },
+  { id: 29, section: "Anyo ng Organisasyon ng Negosyo", question: "Alin sa mga sumusunod ang pagmamay-ari ng maraming stockholders?", options: ["Kooperatiba", "Korporasyon", "Partnership", "Sole Proprietorship"], correct: 1, type: "mcq" },
+  { id: 30, section: "Anyo ng Organisasyon ng Negosyo", question: "Alin ang binubuo ng maliliit na manggagawa at mamimili na nagsama-sama upang magpatayo ng negosyo?", options: ["Kooperatiba", "Partnership", "Korporasyon", "Sole Proprietorship"], correct: 0, type: "mcq" },
+
+  // 🧠 Reviewer: DEMAND
+  { id: 31, section: "Panimula - Demand", question: "Ano ang nagpapadaloy sa ekonomiya ayon sa aralin?", options: ["Kapital", "Demand", "Produksyon", "Pamahalaan"], correct: 1, type: "mcq" },
+  { id: 32, section: "Panimula - Demand", question: "Bakit mahalaga ang demand sa ekonomiya?", options: ["Dahil ito ang naglilimita sa produksyon", "Dahil ito ang nagtataguyod sa paglago ng ekonomiya", "Dahil ito ay nagdudulot ng kawalan ng trabaho", "Dahil ito ay nagpapataas ng presyo"], correct: 1, type: "mcq" },
+
+  { id: 33, section: "Kahulugan ng Demand", question: "Ano ang ibig sabihin ng demand?", options: ["Dami ng produktong gustong bilhin kahit walang pera", "Dami ng produkto at serbisyo na kaya at handang bilhin ng mamimili sa takdang presyo", "Lahat ng produktong ginagawa ng negosyo", "Presyong nais ng mamimili"], correct: 1, type: "mcq" },
+
+  { id: 34, section: "Batas ng Demand", question: "Ano ang sinasabi ng Batas ng Demand?", options: ["Habang tumataas ang presyo, tumataas din ang demand", "Habang tumataas ang presyo, bumababa ang demand", "Habang bumababa ang presyo, bumababa ang demand", "Walang ugnayan ang presyo sa demand"], correct: 1, type: "mcq" },
+  { id: 35, section: "Batas ng Demand", question: "Ano ang ibig sabihin ng Ceteris Paribus?", options: ["Lahat ng bagay ay nagbabago", "Ang presyo lamang ang nagbabago habang ang ibang salik ay di nagbabago", "Lahat ng salik ay sabay na nagbabago", "Walang salik na nakaaapekto sa presyo"], correct: 1, type: "mcq" },
+
+  { id: 36, section: "Demand Function", question: "Ano ang tawag sa matematikong pagpapakita ng ugnayan ng presyo at demand?", options: ["Supply Function", "Demand Curve", "Demand Function", "Elasticity Function"], correct: 2, type: "mcq" },
+  { id: 37, section: "Demand Function", question: "Sa demand function na Qd = 400 – 5P, ano ang independent variable?", options: ["Qd", "P (Presyo)", "400", "5"], correct: 1, type: "mcq" },
+  { id: 38, section: "Demand Function", question: "Ano ang ibig sabihin ng 'dependent variable'?", options: ["Nagdudulot ng pagbabago", "Nakasalalay ang halaga sa ibang variable", "Hindi nagbabago", "Palaging pareho ang resulta"], correct: 1, type: "mcq" },
+
+  { id: 39, section: "Demand Schedule at Demand Curve", question: "Ano ang ipinapakita ng Demand Schedule?", options: ["Dami ng produkto sa isang presyo", "Talaan ng dami ng produkto sa iba’t ibang presyo", "Ugnayan ng supply at demand", "Kabuuang presyo ng produkto"], correct: 1, type: "mcq" },
+  { id: 40, section: "Demand Schedule at Demand Curve", question: "Ano ang ipinapakita ng Demand Curve?", options: ["Ugnayan ng presyo at quantity supplied", "Tuwirang relasyon ng presyo at demand", "Di-tuwirang relasyon ng presyo at dami ng demand", "Kabuuang kita ng mamimili"], correct: 2, type: "mcq" },
+
+  { id: 41, section: "Mga Salik na Nakaaapekto sa Demand", question: "Ano ang mangyayari sa demand kung inaasahan ng mamimili na tataas ang presyo sa susunod na linggo?", options: ["Bumababa ang demand ngayon", "Tumataas ang demand ngayon", "Wala itong epekto", "Tumataas ang supply"], correct: 1, type: "mcq" },
+  { id: 42, section: "Mga Salik na Nakaaapekto sa Demand", question: "Ano ang epekto ng pagtaas ng kita ng tao sa demand?", options: ["Bumababa ang demand", "Tumataas ang demand", "Wala itong epekto", "Pareho lang ang demand"], correct: 1, type: "mcq" },
+  { id: 43, section: "Mga Salik na Nakaaapekto sa Demand", question: "Paano nakaaapekto ang populasyon sa demand?", options: ["Kapag dumami ang tao, bumababa ang demand", "Kapag dumami ang tao, tumataas ang demand", "Wala itong epekto", "Kapag lumiit ang populasyon, tumataas ang demand"], correct: 1, type: "mcq" },
+  { id: 44, section: "Mga Salik na Nakaaapekto sa Demand", question: "Ano ang ibig sabihin ng panlasa at kagustuhan sa demand?", options: ["Nakabatay sa kita ng tao", "Nakabatay sa supply ng negosyo", "Nakabatay sa panlasa ng mamimili", "Nakabatay sa presyo ng ibang bansa"], correct: 2, type: "mcq" },
+  { id: 45, section: "Mga Salik na Nakaaapekto sa Demand", question: "Kapag ang kabuuang kasiyahan ng tao ay bumababa sa bawat pagkonsumo ng produkto, ito ay tinatawag na:", options: ["Marginal Utility", "Diminishing Utility", "Total Utility", "Derived Utility"], correct: 1, type: "mcq" },
+  { id: 46, section: "Mga Salik na Nakaaapekto sa Demand", question: "Kapag paliit ng paliit ang kasiyahan sa bawat karagdagang pagkonsumo, ito ay tinatawag na:", options: ["Marginal Utility", "Total Utility", "Derived Utility", "Elastic Utility"], correct: 0, type: "mcq" },
+
+  { id: 47, section: "Presyo at Uri ng Produkto", question: "Ang substitute goods ay mga produktong:", options: ["Kinokonsumo ng sabay", "Ginagamit bilang pamalit sa isa’t isa", "Hindi magkaugnay", "Parehong may mataas na presyo"], correct: 1, type: "mcq" },
+  { id: 48, section: "Presyo at Uri ng Produkto", question: "Ang complementary goods ay mga produktong:", options: ["Kinokonsumo ng sabay", "Pinagpapalit", "Magkaibang uri ng produkto", "Walang ugnayan"], correct: 0, type: "mcq" },
+  { id: 49, section: "Presyo at Uri ng Produkto", question: "Kapag tumaas ang presyo ng asukal, ano ang mangyayari sa demand ng kape?", options: ["Tataas", "Bumababa", "Wala epekto", "Pareho lang"], correct: 1, type: "mcq" },
+
+  { id: 50, section: "Paggalaw ng Kurba ng Demand", question: "Ano ang maaaring magdulot ng paggalaw ng kurba pakanan?", options: ["Pagbaba ng kita", "Pagkasawa sa produkto", "Pagpapanic-buying at pagdami ng mamimili", "Pagtaas ng presyo ng complementary goods"], correct: 2, type: "mcq" },
+  { id: 51, section: "Paggalaw ng Kurba ng Demand", question: "Ano naman ang nagdudulot ng paggalaw ng kurba pakaliwa?", options: ["Pagtaas ng kita", "Pagdami ng mamimili", "Pagkasawa sa produkto", "Pagbaba ng presyo ng kapalit na produkto"], correct: 2, type: "mcq" },
+
+  { id: 52, section: "Elastisidad ng Demand", question: "Ano ang sinusukat ng Price Elasticity of Demand (PED)?", options: ["Sensitibidad ng presyo sa supply", "Sensitibidad ng demand sa pagbabago ng presyo", "Presyo ng mga produkto sa pamilihan", "Kita ng mga mamimili"], correct: 1, type: "mcq" },
+  { id: 53, section: "Elastisidad ng Demand", question: "Kapag ang demand ay elastic, ano ang katangian nito?", options: ["Maliit ang pagbabago ng demand kahit tumaas ang presyo", "Malaki ang pagbabago ng demand sa maliit na pagbabago ng presyo", "Walang epekto ang presyo", "Parehong epekto sa lahat ng presyo"], correct: 1, type: "mcq" },
+  { id: 54, section: "Elastisidad ng Demand", question: "Ano ang ibig sabihin ng inelastic demand?", options: ["Malaki ang pagbabago sa demand", "Maliit ang pagbabago sa demand kahit tumaas ang presyo", "Walang pagbabago sa presyo", "Walang kaugnayan sa presyo"], correct: 1, type: "mcq" },
+  { id: 55, section: "Elastisidad ng Demand", question: "Kapag ang demand ay perfectly inelastic, ano ang hitsura ng kurba?", options: ["Patagilid", "Pahiga", "Patayo", "Kurba"], correct: 2, type: "mcq" },
+  { id: 56, section: "Elastisidad ng Demand", question: "Ano ang kahulugan ng perfectly elastic demand?", options: ["Hindi nagbabago ang presyo kahit tumaas ang demand", "Kaunting pagbabago sa presyo ay nagdudulot ng malaking pagbabago sa demand", "Walang demand sa anumang presyo", "Pareho lang ang demand sa lahat ng presyo"], correct: 1, type: "mcq" },
+
+  { id: 57, section: "Kabuuang Kita at Demand", question: "Ano ang formula ng kabuuang kita (Total Revenue)?", options: ["TR = P × Q", "TR = Q ÷ P", "TR = P + Q", "TR = P – Q"], correct: 0, type: "mcq" },
+  { id: 58, section: "Kabuuang Kita at Demand", question: "Kung bumaba ang presyo at tumaas ang TR, ano ang katangian ng demand?", options: ["Elastic", "Inelastic", "Unitary", "Perfectly Elastic"], correct: 0, type: "mcq" },
+  { id: 59, section: "Kabuuang Kita at Demand", question: "Kung tumaas ang presyo at bumaba ang TR, anong uri ng demand ito?", options: ["Elastic", "Inelastic", "Unitary", "Perfectly Inelastic"], correct: 0, type: "mcq" },
+  { id: 60, section: "Kabuuang Kita at Demand", question: "Kapag hindi nagbago ang TR kahit magbago ang presyo, anong uri ng demand ito?", options: ["Elastic", "Inelastic", "Unitary Elastic", "Perfectly Elastic"], correct: 2, type: "mcq" }
+];
+
+/* runtime state */
+let currentIndex = 0;
+let userAnswers = new Array(questions.length).fill(null);
+const total = questions.length;
+document.getElementById('totalNum').innerText = total;
+
+/* build UI for first question */
+function renderQuestion() {
+  const q = questions[currentIndex];
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+
+  // header
+  const qHead = document.createElement('div');
+  qHead.className = 'q-head';
+  qHead.innerHTML = `<div class="q-num">Section: <strong>${q.section}</strong></div><div style="color:var(--muted)">${currentIndex+1} of ${total}</div>`;
+  area.appendChild(qHead);
+
+  // question text
+  const qText = document.createElement('div');
+  qText.className = 'q-text';
+  qText.textContent = q.question;
+  area.appendChild(qText);
+
+  // options
+  const opts = document.createElement('div');
+  opts.className = 'options';
+  const letters = ['A','B','C','D','E','F'];
+  q.options.forEach((opt, idx) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    label.setAttribute('data-idx', idx);
+    label.innerHTML = `<div class="opt-letter">${letters[idx] || ''}</div><div class="opt-text">${opt}</div>`;
+    label.addEventListener('click', () => selectOption(idx, label));
+    opts.appendChild(label);
+  });
+  area.appendChild(opts);
+
+  // explanation placeholder
+  const expl = document.createElement('div'); expl.className = 'explanation'; expl.id = 'explanation';
+  area.appendChild(expl);
+
+  // update controls
+  document.getElementById('currentNum').innerText = currentIndex + 1;
+  updateProgress();
+  // enable/disable prev button
+  document.getElementById('prevBtn').disabled = (currentIndex === 0);
+  document.getElementById('prevBtn').style.opacity = (currentIndex===0?0.5:1);
+  // update next button text
+  document.getElementById('nextBtn').innerText = currentIndex === total-1 ? 'Finish' : 'Next ▶';
+
+  // if already answered, show selected & mark
+  const prev = userAnswers[currentIndex];
+  if(prev !== null){
+    const labels = opts.querySelectorAll('.option');
+    labels.forEach((l, i) => {
+      l.style.pointerEvents = 'none';
+      if(i === questions[currentIndex].correct) l.classList.add('correct');
+      if(i === prev && prev !== questions[currentIndex].correct) l.classList.add('incorrect');
+    });
+    showExplanation();
+  }
+}
+
+/* handle option selection */
+function selectOption(idx, label) {
+  const q = questions[currentIndex];
+  const optsDiv = document.querySelectorAll('.options .option');
+  // disable all
+  optsDiv.forEach(o => o.style.pointerEvents = 'none');
+
+  // mark chosen
+  if (idx === q.correct) {
+    label.classList.add('correct');
+  } else {
+    label.classList.add('incorrect');
+    // highlight correct also
+    const correctLabel = Array.from(optsDiv).find(l => parseInt(l.dataset.idx) === q.correct);
+    if (correctLabel) correctLabel.classList.add('correct');
+  }
+  userAnswers[currentIndex] = idx;
+  showExplanation();
+}
+
+/* optional explanation text - we display a short confirmation text */
+function showExplanation() {
+  const q = questions[currentIndex];
+  const expl = document.getElementById('explanation');
+  const chosen = userAnswers[currentIndex];
+  if(chosen === null){ expl.textContent = ''; return; }
+  if(chosen === q.correct){
+    expl.innerHTML = `<span style="color:var(--good);font-weight:700">Correct.</span> You selected the right answer.`;
+  } else {
+    expl.innerHTML = `<span style="color:var(--bad);font-weight:700">Incorrect.</span> The correct answer is: <strong>${q.options[q.correct]}</strong>.`;
+  }
+}
+
+/* navigation */
+function nextQuestion(){
+  // if last and answered -> finish
+  if(currentIndex === total - 1){
+    // if not answered yet, allow finish but mark unanswered as null
+    finishQuiz();
+    return;
+  }
+  currentIndex++;
+  renderQuestion();
+}
+
+function prevQuestion(){
+  if(currentIndex === 0) return;
+  currentIndex--;
+  renderQuestion();
+}
+
+function updateProgress(){
+  const pct = Math.round((currentIndex / (total)) * 100);
+  document.getElementById('progressbar').style.width = (pct + 1) + '%';
+}
+
+/* finish quiz */
+function finishQuiz(){
+  // compute score
+  let score = 0;
+  questions.forEach((q, i) => {
+    if(userAnswers[i] === q.correct) score++;
+  });
+  // show scorecard
+  document.getElementById('scoreSummary').innerHTML = `You scored <strong>${score}</strong> out of <strong>${total}</strong> (${Math.round((score/total)*100)}%).`;
+  // build review list
+  const review = document.getElementById('reviewList');
+  review.innerHTML = '';
+  questions.forEach((q,i) => {
+    const div = document.createElement('div'); div.className = 'review-item';
+    const user = userAnswers[i];
+    const correct = q.correct;
+    const section = `<div style="font-size:13px;color:var(--muted)">${q.section} — Q${i+1}</div>`;
+    const qhtml = `<div style="font-weight:600;margin-top:6px">${q.question}</div>`;
+    const ansText = user === null ? `<div style="margin-top:6px;color:var(--muted)">You did not answer this question. Correct answer: <strong>${q.options[correct]}</strong></div>` :
+      user === correct ? `<div style="margin-top:6px;color:var(--good)"><span class="correct-badge">Correct</span> — You answered: <strong>${q.options[user]}</strong></div>` :
+      `<div style="margin-top:6px;color:var(--bad)"><span class="incorrect-badge">Incorrect</span> — Your answer: <strong>${q.options[user]}</strong>. Correct: <strong>${q.options[correct]}</strong></div>`;
+    div.innerHTML = section + qhtml + ansText;
+    review.appendChild(div);
+  });
+
+  document.getElementById('scorecard').style.display = 'flex';
+  // scroll to scorecard
+  setTimeout(()=> document.getElementById('scorecard').scrollIntoView({behavior:'smooth'}), 150);
+}
+
+/* restart */
+function restartQuiz(){
+  currentIndex = 0;
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('scorecard').style.display = 'none';
+  renderQuestion();
+}
+
+/* download results as text file */
+function downloadResults(){
+  let text = `Literature Quiz Results\n\n`;
+  questions.forEach((q,i) => {
+    const ua = userAnswers[i] === null ? 'No answer' : q.options[userAnswers[i]];
+    const correct = q.options[q.correct];
+    text += `${i+1}. ${q.question}\nYour answer: ${ua}\nCorrect: ${correct}\n\n`;
+  });
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'literature_quiz_results.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* init */
+renderQuestion();
+</script>
+</body>
+</html>
